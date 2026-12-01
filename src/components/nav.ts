@@ -14,6 +14,7 @@ export const NAV: { href: string; label: string; roles: Role[] }[] = [
   { href: '/atrasos', label: 'Atrasos', roles: [B] },
   { href: '/avisos', label: 'Avisos', roles: [B] },
   { href: '/reservas/turma', label: 'Reservas de turma', roles: [B, P] },
+  { href: '/reservas/fila', label: 'Fila de reserva', roles: [B] },
   { href: '/minha-turma', label: 'Minha turma', roles: [P] },
   { href: '/painel', label: 'Painel', roles: [B, C] },
   { href: '/historico', label: 'Histórico', roles: [B, C] },

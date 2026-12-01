@@ -1,10 +1,11 @@
 import { and, asc, eq, ilike, isNull, or, sql } from 'drizzle-orm'
-import { books, copies, loans, students, users } from '@/db/schema'
+import { books, copies, holdQueue, loans, students, users } from '@/db/schema'
 import type { Db } from '@/db/types'
 import { toSchoolDate, type Clock, type IsoDate } from '@/lib/clock'
 import { BusinessError, NotFoundError } from '@/lib/errors'
 import * as audit from '@/modules/audit/service'
 import { getSettings } from '@/lib/settings'
+import { heldForStudent, reserveForQueue, type HoldOffer } from '@/modules/reservations/holds'
 import {
   canBorrow,
   copyStatusAfterReturn,
@@ -76,14 +77,16 @@ export interface ReturnResult {
   returnedLate: boolean
   daysLate: number
   condition: ReturnCondition
+  /** US12: devolvido em bom estado com fila, o exemplar fica separado para o primeiro da fila. */
+  hold: HoldOffer | null
 }
 
 /**
  * Registra a devolução (US05): dá baixa no empréstimo, marca atraso (CA3), registra perdido/danificado (CA4),
  * atualiza a situação do exemplar e grava no histórico quem fez (US03-CA3). Tudo na mesma transação.
  *
- * Integração pendente: quando o título tiver fila de reserva (US12, SEB-17), o exemplar devolvido em bom
- * estado deve ficar "separado" e o primeiro da fila ser avisado. Esse passo entra aqui na US12.
+ * US12: devolvido em bom estado, o exemplar vai para o primeiro da fila do título (fica "separado"); sem fila,
+ * volta a ficar disponível. O aviso ao aluno é enviado por quem chama, depois da transação.
  */
 export async function registerReturn(
   db: Db,
@@ -118,10 +121,13 @@ export async function registerReturn(
       .update(loans)
       .set({ returnedAt: now, returnedBy: userId, returnCondition: input.condition, returnedLate: late })
       .where(eq(loans.id, loan.id))
-    await tx
-      .update(copies)
-      .set({ status: copyStatusAfterReturn(input.condition) })
-      .where(eq(copies.id, loan.copyId))
+    let hold: HoldOffer | null = null
+    if (input.condition === 'ok') hold = await reserveForQueue(tx, clock, loan.copyId)
+    else
+      await tx
+        .update(copies)
+        .set({ status: copyStatusAfterReturn(input.condition) })
+        .where(eq(copies.id, loan.copyId))
     const result: ReturnResult = {
       loanId: loan.id,
       copyCode: loan.copyCode,
@@ -130,6 +136,7 @@ export async function registerReturn(
       returnedLate: late,
       daysLate: daysLate(loan.dueDate, returnDate),
       condition: input.condition,
+      hold,
     }
     await audit.append(tx, {
       userId,
@@ -276,9 +283,14 @@ export async function previewLoan(
   if (!copy) throw new NotFoundError('Exemplar')
   const settings = await getSettings(db)
   const check = canBorrow({ ...student, studentStatus: student.status }, settings)
-  const unavailable = copy.bookActive
-    ? copyUnavailableReason(copy.status)
-    : 'Este livro está inativo no acervo.'
+  // US12: exemplar separado pela fila só pode ser emprestado para o aluno da vez.
+  const heldForThisStudent =
+    copy.status === 'separado' && (await heldForStudent(db, copy.id, student.id)) !== null
+  const unavailable = !copy.bookActive
+    ? 'Este livro está inativo no acervo.'
+    : heldForThisStudent
+      ? null
+      : copyUnavailableReason(copy.status)
   if (unavailable) check.blocks.unshift(unavailable)
   check.allowed = check.blocks.length === 0
   const { bookActive: _active, ...copyData } = copy
@@ -345,6 +357,17 @@ export async function registerLoan(
         })
         .returning({ id: loans.id })
       await tx.update(copies).set({ status: 'emprestado' }).where(eq(copies.id, preview.copy.id))
+      // US12: o aluno da fila retirou o exemplar separado para ele.
+      await tx
+        .update(holdQueue)
+        .set({ status: 'atendida' })
+        .where(
+          and(
+            eq(holdQueue.copyId, preview.copy.id),
+            eq(holdQueue.studentId, preview.student.id),
+            eq(holdQueue.status, 'avisado'),
+          ),
+        )
       await audit.append(tx, {
         userId,
         action: 'emprestimo.registrar',

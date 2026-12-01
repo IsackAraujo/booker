@@ -80,6 +80,8 @@ export function ReturnDesk() {
           {done.data.returnedLate && ` Registrada com ${done.data.daysLate} dia(s) de atraso.`}
           {done.data.condition !== 'ok' &&
             ` Exemplar marcado como ${RETURN_CONDITION_LABEL[done.data.condition].toLowerCase()}.`}
+          {done.data.hold &&
+            ` Separe o exemplar para ${done.data.hold.studentName} (fila de reserva) até ${done.data.hold.holdUntil.split('-').reverse().join('/')}.`}
         </p>
       )}
     </div>

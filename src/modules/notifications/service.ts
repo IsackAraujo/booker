@@ -21,6 +21,7 @@ export async function deliver(
   input: {
     kind: 'lembrete' | 'cobranca' | 'reserva_disponivel'
     loanId?: number
+    holdId?: number
     chatId: string | null
     body: string
     userId?: number
@@ -32,6 +33,7 @@ export async function deliver(
   await db.insert(notifications).values({
     kind: input.kind,
     loanId: input.loanId ?? null,
+    holdId: input.holdId ?? null,
     recipient: input.chatId ?? '',
     body: input.body,
     status: result.ok ? 'enviado' : 'falhou',
