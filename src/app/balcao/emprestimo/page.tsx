@@ -1,4 +1,6 @@
 import { guardPage } from '@/components/guard'
+import { getDb } from '@/db/client'
+import { listTeachers } from '@/modules/users/service'
 import { LoanDesk } from './loan-desk'
 
 export default async function EmprestimoPage() {
@@ -8,7 +10,7 @@ export default async function EmprestimoPage() {
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">Empréstimo</h1>
-      <LoanDesk />
+      <LoanDesk teachers={await listTeachers(await getDb())} />
     </section>
   )
 }

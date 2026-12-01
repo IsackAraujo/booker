@@ -140,3 +140,12 @@ export async function resetPassword(db: Db, actorId: number, userId: number, pas
 export async function recordLogin(db: Db, userId: number) {
   await audit.append(db, { userId, action: 'usuario.entrar', entity: 'user', entityId: userId })
 }
+
+/** Professoras ativas, para o balcão marcar em nome de quem o livro foi retirado (US11). */
+export async function listTeachers(db: Db) {
+  return db
+    .select({ id: users.id, name: users.name })
+    .from(users)
+    .where(and(eq(users.role, 'professor'), eq(users.active, true)))
+    .orderBy(asc(users.name))
+}

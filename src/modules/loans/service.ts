@@ -1,5 +1,5 @@
 import { and, asc, eq, ilike, isNull, or, sql } from 'drizzle-orm'
-import { books, copies, loans, students } from '@/db/schema'
+import { books, copies, loans, students, users } from '@/db/schema'
 import type { Db } from '@/db/types'
 import { toSchoolDate, type Clock, type IsoDate } from '@/lib/clock'
 import { BusinessError, NotFoundError } from '@/lib/errors'
@@ -311,7 +311,7 @@ export async function registerLoan(
   db: Db,
   clock: Clock,
   userId: number,
-  input: { studentId?: number | null; copyId?: number | null },
+  input: { studentId?: number | null; copyId?: number | null; teacherId?: number | null },
 ): Promise<LoanResult> {
   try {
     return await db.transaction(async (tx) => {
@@ -325,6 +325,14 @@ export async function registerLoan(
           .for('update')
       const preview = await previewLoan(tx, clock, input)
       if (!preview.check.allowed) throw new BusinessError(preview.check.blocks.join(' '), 'LOAN_BLOCKED')
+      // US11: empréstimo retirado por uma professora para a turma (opcional).
+      if (input.teacherId) {
+        const [teacher] = await tx
+          .select({ id: users.id })
+          .from(users)
+          .where(and(eq(users.id, input.teacherId), eq(users.role, 'professor'), eq(users.active, true)))
+        if (!teacher) throw new BusinessError('Professora não encontrada.', 'LOAN_TEACHER')
+      }
       const [loan] = await tx
         .insert(loans)
         .values({
@@ -332,6 +340,7 @@ export async function registerLoan(
           studentId: preview.student.id,
           loanedAt: clock.now(),
           dueDate: preview.dueDate,
+          teacherId: input.teacherId ?? null,
           createdBy: userId,
         })
         .returning({ id: loans.id })
@@ -345,6 +354,7 @@ export async function registerLoan(
           copyCode: preview.copy.code,
           studentId: preview.student.id,
           dueDate: preview.dueDate,
+          teacherId: input.teacherId ?? null,
           warnings: preview.check.warnings,
         },
       })
