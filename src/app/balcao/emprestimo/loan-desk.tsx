@@ -27,7 +27,7 @@ function borrowerLine(s: Borrower) {
  * calculada e os avisos de limite/atraso (T4.2, T4.3) e confirmação. Funciona com leitor de código de barras:
  * o código lido no campo do exemplar seleciona direto quando bate exatamente com um exemplar disponível.
  */
-export function LoanDesk() {
+export function LoanDesk({ teachers = [] }: { teachers?: { id: number; name: string }[] }) {
   const [student, setStudent] = useState<Borrower | null>(null)
   const [copy, setCopy] = useState<LoanableCopy | null>(null)
   const [students, findStudents, findingStudents] = useActionState(searchBorrowersAction, idle)
@@ -261,6 +261,19 @@ export function LoanDesk() {
                     ))}
                   </ul>
                 </div>
+              )}
+              {teachers.length > 0 && (
+                <label className="block text-sm">
+                  <span className="mb-1 block font-medium">Retirado em nome da professora (opcional)</span>
+                  <select name="teacherId" className="input" defaultValue="">
+                    <option value="">Ninguém (empréstimo do aluno)</option>
+                    {teachers.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               )}
               <button className="btn" disabled={registering || !current.check.allowed}>
                 {registering ? 'Registrando…' : 'Registrar empréstimo'}

@@ -193,4 +193,36 @@ export async function seedE2E(db: Db) {
     status: 'falhou',
     error: 'Responsável sem Telegram vinculado. Envie o link de vínculo pela tela do aluno.',
   })
+
+  // US11: livros retirados em nome da Genilse para a turma 4B (um atrasado, um no prazo).
+  const [genilse] = await db.select().from(s.users).where(eq(s.users.email, 'genilse@booker.test'))
+  const [iara] = await db
+    .insert(s.students)
+    .values({ registration: 'E2E-I', name: 'Iara E2E', className: '4B', guardianPhone: '+5551999990109' })
+    .returning()
+  const turmaCopies = await db
+    .insert(s.copies)
+    .values([
+      { bookId: ciclo!.id, code: 'E2E-TUR-1', status: 'emprestado' },
+      { bookId: ciclo!.id, code: 'E2E-TUR-2', status: 'emprestado' },
+    ])
+    .returning()
+  await db.insert(s.loans).values([
+    {
+      copyId: turmaCopies[0]!.id,
+      studentId: iara!.id,
+      teacherId: genilse!.id,
+      loanedAt: addDays(today, -16),
+      dueDate: day(-2),
+      createdBy: roseli!.id,
+    },
+    {
+      copyId: turmaCopies[1]!.id,
+      studentId: iara!.id,
+      teacherId: genilse!.id,
+      loanedAt: addDays(today, -1),
+      dueDate: day(13),
+      createdBy: roseli!.id,
+    },
+  ])
 }

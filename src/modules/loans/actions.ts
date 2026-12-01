@@ -74,10 +74,15 @@ export async function searchCopiesAction(
 const loanInput = z.object({
   studentId: z.coerce.number().int().positive().nullable().catch(null),
   copyId: z.coerce.number().int().positive().nullable().catch(null),
+  teacherId: z.coerce.number().int().positive().nullable().catch(null),
 })
 
 function readLoanInput(form: FormData) {
-  return loanInput.parse({ studentId: form.get('studentId') || null, copyId: form.get('copyId') || null })
+  return loanInput.parse({
+    studentId: form.get('studentId') || null,
+    copyId: form.get('copyId') || null,
+    teacherId: form.get('teacherId') || null,
+  })
 }
 
 /** T4.2: conferência com a data de devolução calculada e os avisos, antes de confirmar. */
