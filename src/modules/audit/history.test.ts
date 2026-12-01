@@ -49,7 +49,8 @@ describe('T3.2 / T3.3 Histórico de empréstimos e devoluções', () => {
       condition: 'ok',
     })
 
-    const rows = await history(db, { from: '2026-11-18', to: '2026-11-24' })
+    // O histórico grava o horário real do banco; o período cobre qualquer data de execução do teste.
+    const rows = await history(db, { from: '2000-01-01', to: '2099-12-31' })
 
     expect(rows.map((r) => [r.actionLabel, r.userName, r.createdAt.toISOString()])).toEqual([
       ['Registrou devolução', 'Sandra (substituta)', expect.any(String)],
