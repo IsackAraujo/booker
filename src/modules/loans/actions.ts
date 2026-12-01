@@ -6,6 +6,7 @@ import { runAction, type ActionState } from '@/lib/action'
 import { getDeps } from '@/lib/deps'
 import { BusinessError } from '@/lib/errors'
 import { requireRole } from '@/lib/session'
+import { notifyHold } from '@/modules/reservations/holds'
 import * as service from './service'
 
 export async function findLoanForReturnAction(
@@ -36,8 +37,10 @@ export async function registerReturnAction(
     })
     if (!parsed.success)
       throw new BusinessError('Identifique o exemplar antes de confirmar.', 'RETURN_NO_COPY')
-    const { db, clock } = await getDeps()
+    const { db, clock, sender } = await getDeps()
     const result = await service.registerReturn(db, clock, user.id, parsed.data)
+    // US12-CA3: avisa o primeiro da fila depois que a devolução foi gravada.
+    if (result.hold) await notifyHold(db, clock, sender, result.hold)
     revalidatePath('/balcao/devolucao')
     return result
   }, 'Devolução registrada.')

@@ -25,3 +25,12 @@ jobs:
           curl --fail-with-body --silent --show-error --max-time 120 \
             -H "Authorization: Bearer $CRON_SECRET" \
             -X POST "${APP_URL%/}/api/cron/lembretes"
+      - name: Chama /api/cron/reservas (US12, expira separações não retiradas)
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then exit 0; fi
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -X POST "${APP_URL%/}/api/cron/reservas"

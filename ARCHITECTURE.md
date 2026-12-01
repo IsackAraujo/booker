@@ -212,7 +212,7 @@ interface MessageSender {
 | Rota | Horário sugerido | Faz |
 |---|---|---|
 | `GET`/`POST /api/cron/lembretes` | 08:00 | envia lembretes de empréstimos abertos com prazo entre amanhã e `reminder_days_before` dias, ainda sem lembrete enviado (US07) |
-| `POST /api/cron/reservas` | 07:00 | expira separações vencidas e avisa o próximo da fila (US12, a fazer) |
+| `GET`/`POST /api/cron/reservas` | 08:00 | expira separações não retiradas no prazo (`hold_pickup_days`) e passa o exemplar ao próximo da fila, que é avisado (US12) |
 
 Protegidas por `Authorization: Bearer $CRON_SECRET`. São **idempotentes**: rodar duas vezes no mesmo dia não envia nada em dobro (o índice único de `notifications` segura até duas execuções simultâneas). A janela do lembrete cobre os dias em que a rotina não rodou; falhas (por exemplo, responsável sem Telegram) ficam em `/avisos` e são tentadas de novo na execução seguinte.
 

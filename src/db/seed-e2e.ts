@@ -225,4 +225,34 @@ export async function seedE2E(db: Db) {
       createdBy: roseli!.id,
     },
   ])
+
+  // US12: título com um único exemplar, emprestado ao Kaio; a Lia entra na fila.
+  const [fila] = await db
+    .insert(s.books)
+    .values({ title: 'Livro Fila E2E', author: 'Autor E2E', category: 'Literatura', ageRange: '8-10' })
+    .returning()
+  const [filaCopy] = await db
+    .insert(s.copies)
+    .values({ bookId: fila!.id, code: 'E2E-FIL-1', status: 'emprestado' })
+    .returning()
+  const [kaio] = await db
+    .insert(s.students)
+    .values([
+      { registration: 'E2E-K', name: 'Kaio E2E', className: '6A', guardianPhone: '+5551999990110' },
+      {
+        registration: 'E2E-L',
+        name: 'Lia E2E',
+        className: '6A',
+        guardianPhone: '+5551999990111',
+        telegramChatId: '9011',
+      },
+    ])
+    .returning()
+  await db.insert(s.loans).values({
+    copyId: filaCopy!.id,
+    studentId: kaio!.id,
+    loanedAt: addDays(today, -3),
+    dueDate: day(11),
+    createdBy: roseli!.id,
+  })
 }
