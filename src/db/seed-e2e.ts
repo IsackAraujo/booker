@@ -255,4 +255,12 @@ export async function seedE2E(db: Db) {
     dueDate: day(11),
     createdBy: roseli!.id,
   })
+
+  // US14: título com fila esperando e o único exemplar perdido (nenhum spec mexe nele).
+  const [procurado] = await db
+    .insert(s.books)
+    .values({ title: 'Livro Procurado E2E', author: 'Autora E2E', category: 'Literatura', ageRange: '8-10' })
+    .returning()
+  await db.insert(s.copies).values({ bookId: procurado!.id, code: 'E2E-PRO-1', status: 'perdido' })
+  await db.insert(s.holdQueue).values({ bookId: procurado!.id, studentId: kaio!.id })
 }
