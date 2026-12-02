@@ -6,13 +6,13 @@ Ordem recomendada: 1 → 2 → 3 → 4 → 5 → 6. Cada passo diz onde o result
 
 ## Situação em 01/12/2026
 
-| Passo | Situação |
-|---|---|
-| 1. Banco (Neon) | feito, tabelas criadas |
-| 2. Site (Vercel, time `isck-gestor`) | no ar em https://booker-isck-gestor.vercel.app |
-| 3 e 4. Bot do Telegram | **falta** |
-| 5. Secrets do GitHub (lembretes e reservas) | **falta** |
-| 6. Primeiro acesso | feito |
+| Passo                                       | Situação                                       |
+| ------------------------------------------- | ---------------------------------------------- |
+| 1. Banco (Neon)                             | feito, tabelas criadas                         |
+| 2. Site (Vercel, time `isck-gestor`)        | no ar em https://booker-isck-gestor.vercel.app |
+| 3 e 4. Bot do Telegram                      | **falta**                                      |
+| 5. Secrets do GitHub (lembretes e reservas) | **falta**                                      |
+| 6. Primeiro acesso                          | feito                                          |
 
 > **No PowerShell do Windows** os comandos abaixo mudam de forma: defina a variável antes (`$env:DATABASE_URL = "postgresql://..."`) e use `npm.cmd` no lugar de `npm` (o Windows pode bloquear o `npm.ps1`). Ex.: `npm.cmd run db:migrate`.
 
@@ -36,21 +36,21 @@ A sugestão é a Vercel, que tem plano gratuito e integração com o GitHub.
 1. Entre em https://vercel.com com a conta do GitHub e importe o repositório `IsackAraujo/booker`.
 2. Em **Settings → Environment Variables**, cadastre:
 
-   | Variável | Valor |
-   |---|---|
-   | `DATABASE_URL` | a connection string do passo 1 |
-   | `AUTH_SECRET` | 32 caracteres aleatórios ou mais. Gere com: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
-   | `CRON_SECRET` | outro valor aleatório, gerado do mesmo jeito |
-   | `MESSAGE_SENDER` | `telegram` |
-   | `TELEGRAM_BOT_TOKEN` | do passo 3 |
-   | `TELEGRAM_BOT_USERNAME` | do passo 3, sem `@` |
-   | `TELEGRAM_WEBHOOK_SECRET` | outro valor aleatório (só letras, números, `_` e `-`) |
-   | `APP_URL` | o endereço do site: `https://booker-isck-gestor.vercel.app` |
+   | Variável                  | Valor                                                                                                                        |
+   | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+   | `DATABASE_URL`            | a connection string do passo 1                                                                                               |
+   | `AUTH_SECRET`             | 32 caracteres aleatórios ou mais. Gere com: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
+   | `CRON_SECRET`             | outro valor aleatório, gerado do mesmo jeito                                                                                 |
+   | `MESSAGE_SENDER`          | `telegram`                                                                                                                   |
+   | `TELEGRAM_BOT_TOKEN`      | do passo 3                                                                                                                   |
+   | `TELEGRAM_BOT_USERNAME`   | do passo 3, sem `@`                                                                                                          |
+   | `TELEGRAM_WEBHOOK_SECRET` | outro valor aleatório (só letras, números, `_` e `-`)                                                                        |
+   | `APP_URL`                 | o endereço do site: `https://booker-isck-gestor.vercel.app`                                                                  |
 
    Não cadastre `TZ`: a Vercel reserva esse nome. O sistema já calcula as datas no fuso de São Paulo pelo código (`src/lib/clock.ts`).
 
 3. Em **Settings → General**, deixe a região das funções em São Paulo (`gru1`), perto do banco.
-4. Em **Settings → Deployment Protection**, deixe a "Vercel Authentication" só para *Preview*. Do contrário, a escola vê uma tela de login da Vercel em vez do Booker.
+4. Em **Settings → Deployment Protection**, deixe a "Vercel Authentication" só para _Preview_. Do contrário, a escola vê uma tela de login da Vercel em vez do Booker.
 5. Faça o deploy e anote o endereço.
 
 Documentação: https://vercel.com/docs/getting-started-with-vercel e https://vercel.com/docs/environment-variables
