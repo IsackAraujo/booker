@@ -4,6 +4,18 @@ Passo a passo do que **depende de uma pessoa** para o sistema funcionar de verda
 
 Ordem recomendada: 1 → 2 → 3 → 4 → 5 → 6. Cada passo diz onde o resultado é usado.
 
+## Situação em 01/12/2026
+
+| Passo | Situação |
+|---|---|
+| 1. Banco (Neon) | feito, tabelas criadas |
+| 2. Site (Vercel, time `isck-gestor`) | no ar em https://booker-isck-gestor.vercel.app |
+| 3 e 4. Bot do Telegram | **falta** |
+| 5. Secrets do GitHub (lembretes e reservas) | **falta** |
+| 6. Primeiro acesso | feito |
+
+> **No PowerShell do Windows** os comandos abaixo mudam de forma: defina a variável antes (`$env:DATABASE_URL = "postgresql://..."`) e use `npm.cmd` no lugar de `npm` (o Windows pode bloquear o `npm.ps1`). Ex.: `npm.cmd run db:migrate`.
+
 ## 1. Banco de dados PostgreSQL (≈10 min)
 
 A sugestão do `ARCHITECTURE.md` é o Neon, que tem plano gratuito.
@@ -33,10 +45,13 @@ A sugestão é a Vercel, que tem plano gratuito e integração com o GitHub.
    | `TELEGRAM_BOT_TOKEN` | do passo 3 |
    | `TELEGRAM_BOT_USERNAME` | do passo 3, sem `@` |
    | `TELEGRAM_WEBHOOK_SECRET` | outro valor aleatório (só letras, números, `_` e `-`) |
-   | `APP_URL` | o endereço do site, ex.: `https://booker-escola.vercel.app` |
-   | `TZ` | `America/Sao_Paulo` |
+   | `APP_URL` | o endereço do site: `https://booker-isck-gestor.vercel.app` |
 
-3. Faça o deploy e anote o endereço.
+   Não cadastre `TZ`: a Vercel reserva esse nome. O sistema já calcula as datas no fuso de São Paulo pelo código (`src/lib/clock.ts`).
+
+3. Em **Settings → General**, deixe a região das funções em São Paulo (`gru1`), perto do banco.
+4. Em **Settings → Deployment Protection**, deixe a "Vercel Authentication" só para *Preview*. Do contrário, a escola vê uma tela de login da Vercel em vez do Booker.
+5. Faça o deploy e anote o endereço.
 
 Documentação: https://vercel.com/docs/getting-started-with-vercel e https://vercel.com/docs/environment-variables
 
@@ -65,9 +80,9 @@ O comando confere o token e registra o webhook (`/api/telegram/webhook`). Ele mo
 
 Documentação: https://core.telegram.org/bots/api#setwebhook
 
-## 5. Lembretes diários (≈3 min)
+## 5. Lembretes e reservas diários (≈3 min)
 
-A rotina de lembretes (US07) roda pelo GitHub Actions, todo dia às 08:00 de Brasília.
+Duas rotinas rodam pelo GitHub Actions, todo dia às 08:00 de Brasília: os lembretes antes do prazo (US07) e a expiração das reservas não retiradas, que passa o exemplar ao próximo da fila (US12). Sem os secrets abaixo, o workflow só mostra um aviso e não faz nada.
 
 1. No GitHub: **Settings → Secrets and variables → Actions → New repository secret** (precisa ser o dono do repositório).
 2. Crie `APP_URL` (o endereço do site) e `CRON_SECRET` (o mesmo valor da Vercel).
@@ -84,6 +99,8 @@ DATABASE_URL="postgresql://..." npm run user:create -- "Roseli Souza" roseli@esc
 ```
 
 O comando pede a senha inicial (mínimo de 8 caracteres). Depois, entre no site com esse e-mail e cadastre a professora, a coordenação e as substitutas.
+
+**Não rode `npm run db:seed` no banco de produção:** ele cria usuários de teste com a senha `booker123`.
 
 ## Depois de no ar
 
