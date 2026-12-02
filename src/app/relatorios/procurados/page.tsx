@@ -28,7 +28,7 @@ export default async function ProcuradosPage({ searchParams }: { searchParams: P
           <span className="mb-1 block font-medium">Até</span>
           <input type="date" name="ate" required defaultValue={params.ate ?? ''} className="input" />
         </label>
-        <button className="btn-primary">Gerar relatório</button>
+        <button className="btn">Gerar relatório</button>
       </form>
 
       {!period &&
